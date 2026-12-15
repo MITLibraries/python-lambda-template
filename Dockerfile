@@ -3,13 +3,16 @@ FROM public.ecr.aws/lambda/python:3.13
 # Install uv
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-# Copy project metadata
-COPY pyproject.toml uv.lock* ./
+WORKDIR ${LAMBDA_TASK_ROOT}
 
-# Install dependencies
-RUN cd ${LAMBDA_TASK_ROOT} && \
-    uv export --format requirements-txt --no-hashes --no-dev > requirements.txt && \
-    uv pip install -r requirements.txt --target "${LAMBDA_TASK_ROOT}" --system
+# Copy project metadata (exact uv.lock required; export validates it with --locked)
+COPY pyproject.toml uv.lock ./
+
+# Install locked runtime dependencies only
+RUN uv export --locked --no-dev --no-emit-project \
+        --format requirements.txt --output-file /tmp/requirements.txt && \
+    uv pip install --system --no-deps -r /tmp/requirements.txt \
+        --target "${LAMBDA_TASK_ROOT}"
 
 # Copy project files
 COPY . ${LAMBDA_TASK_ROOT}/

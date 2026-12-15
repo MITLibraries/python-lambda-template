@@ -31,7 +31,7 @@ Description of the function/functions.
 
 ## Testing Locally with AWS SAM
 
-The Makefile includes several SAM commands as working examples for local Lambda testing.  The included `ping/pong` endpoints are there to verify SAM is wired up correctly — adapt or replace them with function-specific events as the function evolves.
+The Makefile includes SAM commands for testing the Lambda over HTTP or invoking it directly. The example handler returns the same message for any event.
 
 ### SAM Installation
 
@@ -71,12 +71,7 @@ This starts a server at `http://localhost:3000`.  Requests must include a path, 
 make sam-http-ping
 ```
 
-Response should have an HTTP status of `200` and respond with:
-```json
-{
-    "response": "pong"
-}
-```
+The example handler returns `You have successfully called this lambda!` as a string, not a JSON object.
 
 ### Invoking Lambda directly
 
@@ -92,12 +87,10 @@ This sends a default event payload to the Lambda.  To customize the event payloa
 echo '{"action": "ping"}' | sam local invoke -e -
 ```
 
-Response:
-```text
-{"statusCode": 200, "statusDescription": "200 OK", "headers": {"Content-Type": "application/json"}, "isBase64Encoded": false, "body": "{\"response\": \"pong\"}"}
+Expected return value:
+```json
+"You have successfully called this lambda!"
 ```
-
-Note: the lambda is still returning a dictionary that _would_ work for an HTTP response, but when invoked directly it's just a dictionary with the relevant information.
 
 ### Troubleshooting
 
