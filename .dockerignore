@@ -150,7 +150,12 @@ cython_debug/
 .vscode/
 
 # Local directories
+.git/
+.aws-sam/
 output/
+
+# Local SAM configuration may contain secrets
+tests/sam/env.json
 
 # MacOS files
 .DS_Store

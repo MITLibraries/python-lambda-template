@@ -56,6 +56,9 @@ ignore = [
     "PLR0913",
     "PLR0915",
     "S321",
+    "CPY001",
+    "TD002",
+    "TD003",
 ]
 
 # allow autofix behavior for specified rules

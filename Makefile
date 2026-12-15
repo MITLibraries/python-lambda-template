@@ -1,9 +1,10 @@
 SHELL=/bin/bash
 DATETIME:=$(shell date -u +%Y%m%dT%H%M%SZ)
 
-ECR_NAME_DEV:=<REPOSITORY_NAME>-dev # NOTE: required update from template values
-ECR_URL_DEV:=222053980223.dkr.ecr.us-east-1.amazonaws.com/<REPOSITORY_NAME>-dev # NOTE: required update from template values
-FUNCTION_DEV:=<REPOSITORY_NAME>-dev # NOTE: required update from template values
+# Replace <REPOSITORY_NAME> with the repository name before deploying.
+ECR_NAME_DEV:=<REPOSITORY_NAME>-dev
+ECR_URL_DEV:=222053980223.dkr.ecr.us-east-1.amazonaws.com/<REPOSITORY_NAME>-dev
+FUNCTION_DEV:=<REPOSITORY_NAME>-dev
 
 CPU_ARCH ?= $(shell cat .aws-architecture 2>/dev/null || echo "linux/amd64")
 
@@ -119,8 +120,9 @@ publish-dev: dist-dev # Build, tag and push (intended for developer-based manual
 	echo "Cleaning up dangling Docker images..."; \
 	docker image prune -f --filter "dangling=true"
 
-update-lambda-dev: # Updates the lambda with whatever is the most recent image in the ecr (intended for developer-based manual update)
-	aws lambda update-function-code --function-name $(FUNCTION_DEV) --image-uri $(ECR_URL_DEV):latest
+update-lambda-dev: check-arch # Update the dev Lambda with the image tag used by publish-dev
+	@ARCH_TAG=$$(cat .arch_tag) && \
+	aws lambda update-function-code --function-name "$(FUNCTION_DEV)" --image-uri "$(ECR_URL_DEV):$$ARCH_TAG"
 
 docker-clean: # Clean up Docker detritus
 	@ARCH_TAG=$$(cat .arch_tag); \
